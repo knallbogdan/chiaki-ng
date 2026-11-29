@@ -1,0 +1,53 @@
+name: Publish Touchpad Click Only release
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-touchpad-click-only.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    if: github.repository == 'knallbogdan/chiaki-ng'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Download verified build and publish
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(gh run view 46305618707 --json headSha --jq .headSha)" = "4afb1b08c5ef236aad1c1d27756d5e3ff807991c"
+          test "$(gh run view 46305618707 --json conclusion --jq .conclusion)" = "success"
+          gh run download 46305618707 --dir artifacts
+          mapfile -d '' assets < <(find artifacts -type f \( -name '*.zip' -o -name '*.exe' \) -print0)
+          test "${#assets[@]}" -eq 2
+          cat > notes.md <<'NOTES'
+          ## Touchpad Click Only Edition
+          
+          Unofficial Windows x64 build of chiaki-ng with a targeted controller-input workaround.
+          
+          ### What was fixed
+          - Prevents touching or swiping the physical DualSense touchpad from unintentionally opening the map in GTA 6 during Remote Play.
+          - Preserves the physical touchpad click.
+          - The fix was successfully tested by the fork owner in GTA 6.
+          
+          ### What changed
+          The SDL controller touchpad contact, motion and release events are ignored in Controller::UpdateState. Physical button events are unchanged.
+          
+          ### Known limitations
+          - Physical touchpad taps, swipes, finger position and multi-touch gestures are disabled for SDL controllers in this build, across games, not just GTA 6.
+          - Games that require touchpad gestures may lose those controls. Use the original chiaki-ng build for those games.
+          - Adaptive triggers, rumble, haptics, Bluetooth, video and PSN code were not changed; their behavior has not been independently regression-tested.
+          - This is a workaround, not an upstream fix for the Remote Play protocol.
+          
+          ### Downloads
+          Windows x64 MSYS2 portable ZIP and installer. The portable version is recommended for testing alongside the original application.
+          
+          Built from commit 4afb1b08c5ef236aad1c1d27756d5e3ff807991c using [GitHub Actions](https://github.com/knallbogdan/chiaki-ng/actions/runs/46305618707).
+          
+          [Upstream chiaki-ng](https://github.com/chiaki-ng/chiaki-ng) — this release is not affiliated with or endorsed by the upstream project.
+          NOTES
+          gh release create touchpad-click-only-r1 "${assets[@]}" --target 4afb1b08c5ef236aad1c1d27756d5e3ff807991c --title "Chiaki-ng - Touchpad Click Only Edition (R1)" --notes-file notes.md --prerelease
