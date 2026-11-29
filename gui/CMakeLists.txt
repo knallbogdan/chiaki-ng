@@ -2,6 +2,8 @@
 set(CMAKE_INCLUDE_CURRENT_DIR ON)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
+# Diagnostic build: preserve QML text for binary verification.
+set(CMAKE_AUTORCC_OPTIONS --no-compress)
 
 if(APPLE)
 	enable_language(OBJCXX)
