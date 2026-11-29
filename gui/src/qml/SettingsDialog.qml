@@ -17,7 +17,7 @@ DialogView {
     property int selectedConsole: SettingsDialog.Console.PS5
     property bool quitControllerMapping: true
     id: dialog
-    title: qsTr("Settings")
+    title: qsTr("Settings") + " - R2.1"
     header: qsTr("* Defaults in () to right of value or marked with (Default)")
     buttonVisible: false
     function flickContainsItem(flick, item) {
