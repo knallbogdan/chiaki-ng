@@ -487,9 +487,8 @@ void Controller::UpdateState(SDL_Event event)
 		case SDL_CONTROLLERTOUCHPADDOWN:
 		case SDL_CONTROLLERTOUCHPADMOTION:
 		case SDL_CONTROLLERTOUCHPADUP:
-			if(!HandleTouchpadEvent(event.ctouchpad))
-				return;
-			break;
+			// Click-only touchpad: keep physical button events, ignore finger contact.
+			return;
 #endif
 		default:
 			return;
