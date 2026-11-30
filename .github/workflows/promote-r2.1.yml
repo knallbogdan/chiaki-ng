@@ -1,0 +1,65 @@
+name: Promote validated R2.1 release
+on:
+  push:
+    branches: [release/promote-r2.1]
+    paths: ['.github/workflows/promote-r2.1.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  promote:
+    if: github.repository == 'knallbogdan/chiaki-ng' && github.ref == 'refs/heads/release/promote-r2.1'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Verify and update existing release
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api repos/knallbogdan/chiaki-ng/releases/tags/touchpad-click-only-r2.1 > release.json
+          jq -e '.id == 462716245 and .target_commitish == "aeeb4a7bd535216bce61b0cfa00be9c57c0c202b" and ([.assets[].id] | sort) == [810133819,810133821]' release.json
+          cat > notes.md <<'NOTES'
+          ## Touchpad Click Only Edition — R2.1
+          
+          Unofficial Windows x64 MSYS2 release of chiaki-ng, recommended for the tested configuration.
+          
+          ### New in R2.1
+          - Adds visible R2.1 window and Settings titles and verifies embedded QML in the compiled and deployed executable. R2 was reported to lack the checkbox; R2.1 has now been confirmed to display it. The exact cause of the earlier failure is not established.
+          - Adds an opt-in **Settings → Controllers → Touchpad Click Only Mode** checkbox.
+          - Disabled by default: normal touchpad behavior is preserved.
+          - Enable it and reconnect to your console to suppress physical SDL controller touch contacts while preserving physical button clicks.
+          - Disable it and reconnect to restore normal gestures. No recompilation required.
+          - The preference is saved in the selected settings profile.
+          
+          ### Problem addressed
+          Light touch on a DualSense touchpad can unintentionally open the map in GTA VI during Remote Play. R1's hard-coded workaround was confirmed by the fork owner. R2.1 makes the workaround configurable and filters the outgoing SDL controller state in both normal and D-pad feedback paths.
+          
+          ### Limitations and testing
+          - When enabled, physical SDL touchpad taps, swipes, finger positions and multi-touch are not forwarded, across all games. Disable the option for games requiring gestures.
+          - Mouse and D-pad touch emulation are unchanged, as are adaptive trigger, rumble, haptic, Bluetooth, video and PSN code.
+          - This is a workaround, not a root-cause protocol fix.
+          - R2.1 passed all seven manual checks on the fork owner's Windows x64 / PS5 / DualSense / GTA VI setup on 2026-11-30. Other platforms and wider regression coverage remain unverified.
+          
+          ### Confirmed manual tests (7/7)
+          - [x] Touchpad Click Only Mode visible in Settings → Controllers.
+          - [x] Light contact does not open the map when enabled.
+          - [x] Physical touchpad click opens the map normally.
+          - [x] Disabling and reconnecting restores touch gestures.
+          - [x] Adaptive triggers work normally.
+          - [x] Vibration works normally.
+          - [x] Preference persists after restarting the application.
+          
+          The published binaries are unchanged. Upstream PR #932 contains the same functional code but omits fork-specific diagnostic titles, resource compression changes and release workflows.
+          
+          ### Downloads
+          Windows x64 portable ZIP (recommended) and EXE installer. Keep R1 or the official version as a fallback. Back up your settings privately before testing; exports may contain PSN credentials.
+          
+          ### Source
+          [Pull request #932](https://github.com/chiaki-ng/chiaki-ng/pull/932) · [Issue #894](https://github.com/chiaki-ng/chiaki-ng/issues/894) · [R1 release](https://github.com/knallbogdan/chiaki-ng/releases/tag/touchpad-click-only-r1)
+          
+          This build is not affiliated with or endorsed by upstream chiaki-ng.
+          NOTES
+          gh release edit touchpad-click-only-r2.1 --notes-file notes.md --prerelease=false --latest
+          gh api repos/knallbogdan/chiaki-ng/releases/tags/touchpad-click-only-r2.1 | jq -e '.prerelease == false and ([.assets[].id] | sort) == [810133819,810133821]'
